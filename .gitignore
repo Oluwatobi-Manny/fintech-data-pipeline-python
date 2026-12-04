@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.ipynb_checkpoints/
+
+# Environment and secrets
+.env
+.env.*
+*.pem
+credentials.json
+
+# Data and outputs
+data/
+*.csv
+*.parquet
+logs/
+*.log
+
+# IDE and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
