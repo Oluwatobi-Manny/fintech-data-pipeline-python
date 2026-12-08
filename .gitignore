@@ -18,6 +18,7 @@ data/
 *.parquet
 logs/
 *.log
+output/
 
 # IDE and OS
 .vscode/
