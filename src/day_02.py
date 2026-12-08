@@ -23,24 +23,36 @@ ASSUMPTIONS:
 - Use if __name__ == "__main__": to prevent execution when imported by another module.
 - Use clear function names, type hints and readable output.
 """
+
 import csv
 from decimal import Decimal, InvalidOperation
 
 # PROBLEM 1: PRINT EACH TRANSACTION
 transaction_path = "data/transactions.csv"
-required_columns = ["tx_id", "wallet_id", "type", "asset", "amount", "timestamp", "status"]
+required_columns = [
+    "tx_id",
+    "wallet_id",
+    "type",
+    "asset",
+    "amount",
+    "timestamp",
+    "status",
+]
+
 
 def get_transactions(transaction_path: str) -> list[dict[str, str]]:
-    with open(transaction_path, newline = "") as f:
+    with open(transaction_path, newline="") as f:
         reader = csv.DictReader(f)
         missing = [c for c in required_columns if c not in (reader.fieldnames or [])]
-            
+
         if missing:
             raise ValueError(f"CSV is missing required column(s): {''.join(missing)}")
-            
+
         return list(reader)
 
+
 transactions = get_transactions(transaction_path)
+
 
 def print_transactions(transactions) -> None:
     for transaction in transactions:
@@ -51,18 +63,21 @@ def print_transactions(transactions) -> None:
             f"asset: {transaction['asset']} |"
             f"amount: {transaction['amount']} |"
             f"status: {transaction['status']} "
-            )
+        )
+
 
 # 2. FILTER TRANSACTIONS BY TYPE
+
 
 def get_by_type(transactions, tx_type):
     """Returns transaction list by type"""
     filtered_transactions = []
     for transaction in transactions:
-        if transaction['type'] == tx_type:
+        if transaction["type"] == tx_type:
             filtered_transactions.append(transaction)
 
     return filtered_transactions
+
 
 # 3. COUNT TRANSACTIONS BY STATUS
 def count_by_status(transactions):
@@ -70,7 +85,7 @@ def count_by_status(transactions):
     status_counts: dict[str, int] = {}
 
     for transaction in transactions:
-        status = transaction['status']
+        status = transaction["status"]
 
         if status not in status_counts:
             status_counts[status] = 0
@@ -80,43 +95,46 @@ def count_by_status(transactions):
 
     return status_counts
 
+
 # 4. CALCULATE TOTAL AMOUNT BY ASSET
 def total_amount(transactions, asset):
     """Returns total amount by asset"""
     total = Decimal("0")
-    
+
     for transaction in transactions:
-        if asset != transaction['asset']:
+        if asset != transaction["asset"]:
             continue
         try:
-            amount = Decimal(transaction['amount'])
+            amount = Decimal(transaction["amount"])
         except InvalidOperation:
             continue
         total += amount
 
     return {total}
 
+
 def amount_by_asset(transactions):
     """Returns total amount by asset"""
     totals: dict[str, Decimal] = {}
-    
+
     for transaction in transactions:
-        asset = transaction['asset']
+        asset = transaction["asset"]
         try:
-            amount = Decimal(transaction['amount'])
+            amount = Decimal(transaction["amount"])
         except InvalidOperation:
             continue
         totals[asset] = totals.get(asset, Decimal("0")) + amount
 
     return totals
 
+
 # 5. BUILD A TRANSACTION LOOKUP DICTIONARY
 def build_transaction_lookup(transactions):
     """Returns a dictionary that uses tx_id as its key"""
-    lookup_id= {}
+    lookup_id = {}
 
     for transaction in transactions:
-        tx_id = transaction['tx_id']
+        tx_id = transaction["tx_id"]
 
         if tx_id in lookup_id:
             raise ValueError(f"Duplicate transaction found: {tx_id}")
@@ -124,6 +142,7 @@ def build_transaction_lookup(transactions):
         lookup_id[tx_id] = transaction
 
     return lookup_id
+
 
 def main():
 
@@ -148,12 +167,15 @@ def main():
 
     print("\n 6. Direct transaction lookup")
     lookup_id = build_transaction_lookup(transactions)
-    tx = lookup_id.get('TX1010')
+    tx = lookup_id.get("TX1010")
 
     if tx:
-        print(f"{tx['tx_id']}: {tx['type']} {tx['amount']:,.2f} {tx['asset']} ({tx['status']})")
+        print(
+            f"{tx['tx_id']}: {tx['type']} {tx['amount']:,.2f} {tx['asset']} ({tx['status']})"
+        )
     else:
         print("Transaction not found")
+
 
 if __name__ == "__main__":
     main()
