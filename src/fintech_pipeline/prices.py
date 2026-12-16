@@ -154,7 +154,7 @@ def main(argv=None):
         print("No prices fetched, nothing saved.", file=sys.stderr)
         return 1
 
-    output_path = Path("output/prices.json")
+    output_path = Path(args.output)
 
     try:
         save_prices(prices, output_path)
