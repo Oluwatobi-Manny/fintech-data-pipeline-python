@@ -4,7 +4,7 @@ from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 
-from fintech_pipeline.money import ASSET_DECIMALS, from_minor_units, to_minor_units
+from money import ASSET_DECIMALS, from_minor_units, to_minor_units
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
 CLEAN_CSV = ROOT_DIR/ "output" / "transactions_clean.csv"
