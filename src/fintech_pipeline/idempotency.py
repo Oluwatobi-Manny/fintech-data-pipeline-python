@@ -13,14 +13,19 @@ def load_processed_ids(path):
 
 def save_processed_ids(path, ids):
     path = Path(path)
-    path.parent.parent.mkdir(parents=True, exist_ok=True)
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(sorted(ids), indent=2))
 
-def filter_new(transactions, processed_ids) -> tuple[list, list]:
+def filter_new(transactions, processed_ids):
+    seen = set(processed_ids)
     new, skipped = [], []
-
+    
     for tx in transactions:
-        (skipped if tx["tx_id"] in processed_ids else new).append(tx)
+        if tx["tx_id"] in seen:
+            skipped.append(tx)
+        else:
+            seen.add(tx["tx_id"])
+            new.append(tx)
     
     return new, skipped
 
