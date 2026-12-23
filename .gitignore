@@ -8,7 +8,7 @@ venv/
 
 # Environment and secrets
 .env
-.env.*
+.env
 *.pem
 credentials.json
 
