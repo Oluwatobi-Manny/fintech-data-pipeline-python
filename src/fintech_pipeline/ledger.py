@@ -4,10 +4,10 @@ from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 
-from money import ASSET_DECIMALS, from_minor_units, to_minor_units
+from fintech_pipeline.money import ASSET_DECIMALS, from_minor_units, to_minor_units
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
-CLEAN_CSV = ROOT_DIR/ "output" / "transactions_clean.csv"
+CLEAN_CSV = ROOT_DIR / "output" / "transactions_clean.csv"
 EXTERNAL = "EXTERNAL"
 
 # Column names in the clean file
@@ -19,7 +19,16 @@ col_amount = "amount"
 col_timestamp = "timestamp"
 col_status = "status"
 
-required_columns = ["tx_id", "wallet_id", "type", "asset", "amount", "timestamp", "status"]
+required_columns = [
+    "tx_id",
+    "wallet_id",
+    "type",
+    "asset",
+    "amount",
+    "timestamp",
+    "status",
+]
+
 
 @dataclass(frozen=True)
 class LedgerEntry:
@@ -28,8 +37,10 @@ class LedgerEntry:
     asset: str
     amount_minor: int
 
+
 class LedgerImbalanceError(Exception):
     """Raised when a transaction's entries do not sum to zero"""
+
 
 def load_transactions(path: Path):
     with path.open(newline="", encoding="utf-8") as file:
@@ -38,6 +49,7 @@ def load_transactions(path: Path):
         if missing:
             raise ValueError(f"{path} is missing columns: {', '.join(missing)}")
         return list(reader)
+
 
 def build_entries(transaction: dict) -> list[LedgerEntry]:
     """Turn one transaction into ledger entries. Only completed deposits and withdrawals create entries"""
@@ -58,7 +70,7 @@ def build_entries(transaction: dict) -> list[LedgerEntry]:
 
     amount = to_minor_units(transaction[col_amount], decimals)
     if amount < 0:
-        raise ValueError (f"Transaction {tx_id}: amount must be positive")
+        raise ValueError(f"Transaction {tx_id}: amount must be positive")
 
     wallet_change = amount if tx_type == "deposit" else -amount
 
@@ -67,12 +79,14 @@ def build_entries(transaction: dict) -> list[LedgerEntry]:
         LedgerEntry(tx_id, EXTERNAL, asset, -wallet_change),
     ]
 
+
 def calculate_balance(entries) -> dict[tuple[str, str], int]:
     """Sum amount_minor for each account"""
     balances: dict[tuple[str, str], int] = defaultdict(int)
     for entry in entries:
         balances[(entry.account, entry.asset)] += entry.amount_minor
     return dict(balances)
+
 
 def check_ledger_balanced(entries):
     """Group must add up to exactly zero"""
@@ -83,10 +97,11 @@ def check_ledger_balanced(entries):
     unbalanced = {key: total for key, total in totals.items() if total != 0}
     if unbalanced:
         details = ", ".join(
-            f"{tx_id} ({asset}: off by {total} minor units)" 
+            f"{tx_id} ({asset}: off by {total} minor units)"
             for (tx_id, asset), total in sorted(unbalanced.items())
         )
         raise LedgerImbalanceError(f"Ledger out of balance for: {details}")
+
 
 def find_overdrafts(balances):
     """Wallets with a negative balance."""
@@ -96,19 +111,21 @@ def find_overdrafts(balances):
         if account != EXTERNAL and balance < 0
     }
 
+
 def _format(account_asset: tuple[str, str], minor: int):
     account, asset = account_asset
     return f"{account:<20} {asset:<6} {from_minor_units(minor, ASSET_DECIMALS[asset])}"
 
-def main(path:Path = CLEAN_CSV):
+
+def main(path: Path = CLEAN_CSV):
     try:
         transactions = load_transactions(Path(path))
         entries = [e for tx in transactions for e in build_entries(tx)]
         check_ledger_balanced(entries)
     except FileNotFoundError:
-        print(f"File not found: {path}. Run the pipeline first", file= sys.stderr)
+        print(f"File not found: {path}. Run the pipeline first", file=sys.stderr)
         return 1
-    except(OSError, ValueError, LedgerImbalanceError) as error:
+    except (OSError, ValueError, LedgerImbalanceError) as error:
         print(f"Ledger failed: {error}", file=sys.stderr)
         return 1
 
@@ -129,6 +146,7 @@ def main(path:Path = CLEAN_CSV):
         print("None")
 
     return 0
+
 
 if __name__ == "__main__":
     sys.exit(main())

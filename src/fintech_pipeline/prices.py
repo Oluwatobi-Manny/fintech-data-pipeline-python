@@ -74,7 +74,7 @@ def fetch_with_retry(base: str, currency: str, max_retries: int = 3) -> Decimal:
         except PriceFetchError as error:
             if not error.retryable or attempt == max_retries:
                 raise
-            delay = 2 ** attempt
+            delay = 2**attempt
             print(
                 f"{error} Retrying in {delay} seconds "
                 f"(retry {attempt + 1}/{max_retries})..."
@@ -95,6 +95,7 @@ def save_prices(prices: dict, output_path: Path) -> None:
 
     with output_path.open("w", encoding="utf-8") as file:
         json.dump(result, file, indent=2)
+
 
 def parse_args(argv=None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Fetch crypto spot prices.")

@@ -17,21 +17,22 @@ INSERT_SQL = """
     VALUES (%s, %s, %s, %s, %s, %s, %s)
     ON CONFLICT (tx_id) DO NOTHING
 """
+
+
 def get_connection():
     """Create a PostgreSQL connection using environment variables"""
     missing = [name for name in REQUIRED_ENV if not os.environ.get(name, "").strip()]
     if missing:
-        raise RuntimeError(
-            f"Missing environment variable(s): {', '.join(missing)}"
-        )
-    
+        raise RuntimeError(f"Missing environment variable(s): {', '.join(missing)}")
+
     return psycopg.connect(
-        host = os.environ["PGHOST"],
-        port = os.environ["PGPORT"],
-        dbname = os.environ["PGDATABASE"],
-        user = os.environ["PGUSER"],
-        password = os.environ["PGPASSWORD"]
+        host=os.environ["PGHOST"],
+        port=os.environ["PGPORT"],
+        dbname=os.environ["PGDATABASE"],
+        user=os.environ["PGUSER"],
+        password=os.environ["PGPASSWORD"],
     )
+
 
 def _to_params(row):
     asset = row["asset"].strip().upper()
@@ -44,15 +45,16 @@ def _to_params(row):
     except InvalidOperation:
         raise ValueError(f"Invalid amount for {row['tx_id']}: {row['amount']!r}")
 
-    return(
+    return (
         row["tx_id"],
         row["wallet_id"],
         row["type"],
         asset,
         row["status"],
         amount_minor,
-        row.get("timestamp") or None
+        row.get("timestamp") or None,
     )
+
 
 def load_transactions(conn, rows):
     params = [_to_params(row) for row in rows]
@@ -63,16 +65,18 @@ def load_transactions(conn, rows):
     conn.commit()
     return inserted
 
+
 def apply_schema(conn, path):
     with conn.cursor() as cur:
         cur.execute(Path(path).read_text())
     conn.commit()
 
+
 def main():
     transaction_path = ROOT_DIR / "output" / "transactions_clean.csv"
     schema_path = Path(__file__).resolve().parent / "schema.sql"
     try:
-        with open(transaction_path, newline = "") as f:
+        with open(transaction_path, newline="") as f:
             reader = csv.DictReader(f)
             rows = list(reader)
 
@@ -80,10 +84,11 @@ def main():
             apply_schema(conn, schema_path)
             inserted = load_transactions(conn, rows)
     except (FileNotFoundError, RuntimeError, ValueError, psycopg.Error) as exc:
-        print(f"error: {exc}", file = sys.stderr)
+        print(f"error: {exc}", file=sys.stderr)
         sys.exit(1)
-        
+
     print(f"Inserted {inserted} of {len(rows)}")
+
 
 if __name__ == "__main__":
     main()

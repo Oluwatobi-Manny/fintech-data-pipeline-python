@@ -3,7 +3,7 @@ import json
 import sys
 from pathlib import Path
 
-from money import ASSET_DECIMALS, to_minor_units
+from fintech_pipeline.money import ASSET_DECIMALS, to_minor_units
 
 ROOT_DIR = Path(__file__).resolve().parents[0]
 
@@ -18,7 +18,7 @@ def index_by_id(rows):
             raise TypeError(
                 f"Expected transaction rows to be dictionaries, got {type(row).__name__}"
             )
-        
+
         raw = row.get("tx_id")
         if raw is None or not str(raw).strip():
             raise ValueError("Transaction has a missing or blank tx_id")
@@ -29,7 +29,7 @@ def index_by_id(rows):
 
         if tx_id in indexed:
             raise ValueError(f"Duplicate tx_id: {tx_id}")
-        
+
         indexed[tx_id] = row
     return indexed
 
