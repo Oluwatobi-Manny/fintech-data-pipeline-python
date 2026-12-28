@@ -6,8 +6,8 @@ from datetime import date
 from decimal import InvalidOperation
 from pathlib import Path
 
-from fintech_pipeline.money import ASSET_DECIMALS, from_minor_units, to_minor_units
 from fintech_pipeline.file_io import load_csv
+from fintech_pipeline.money import ASSET_DECIMALS, from_minor_units, to_minor_units
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
 

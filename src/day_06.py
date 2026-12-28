@@ -39,7 +39,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from day_04 import InvalidTransactionError, check_transaction, parse_amount
+from day_04 import InvalidTransactionError, check_transaction
 from money import from_minor_units, to_minor_units
 
 # Logging

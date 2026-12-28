@@ -1,4 +1,6 @@
-![CI](https://github.com/<user>/<repo>/actions/workflows/ci.yml/badge.svg)
+# Fintech Data Pipeline Python
+
+[![CI](https://github.com/Oluwatobi-Manny/fintech-data-pipeline-python/actions/workflows/ci.yml/badge.svg)](https://github.com/Oluwatobi-Manny/fintech-data-pipeline-python/actions/workflows/ci.yml)
 
 ## How to run
 

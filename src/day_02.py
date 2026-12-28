@@ -99,7 +99,7 @@ def count_by_status(transactions):
 # 4. CALCULATE TOTAL AMOUNT BY ASSET
 def total_amount(transactions, asset):
     """Returns total amount by asset"""
-    total = Decimal("0")
+    total = Decimal(0)
 
     for transaction in transactions:
         if asset != transaction["asset"]:
@@ -123,7 +123,7 @@ def amount_by_asset(transactions):
             amount = Decimal(transaction["amount"])
         except InvalidOperation:
             continue
-        totals[asset] = totals.get(asset, Decimal("0")) + amount
+        totals[asset] = totals.get(asset, Decimal(0)) + amount
 
     return totals
 

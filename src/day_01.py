@@ -90,12 +90,8 @@ assert from_minor_units(5, 4) == "0.0005"
 
 # 3. LOAD THE CSV FILE
 def load_transactions(path: str) -> list[dict[str, str]]:
-    transactions = []
     with open(path, mode="r", newline="") as file:
-        reader = csv.DictReader(file)
-        for row in reader:
-            transactions.append(row)
-    return transactions
+        return list(csv.DictReader(file))
 
 
 data = load_transactions("data/transactions.csv")
@@ -180,8 +176,8 @@ def _clean(value):
 
 
 def _parse_timestamp(text):
-    """Returns +00:00 instead of Z in older versions of Python"""
-    return datetime.fromisoformat(text.replace("Z", "+00:00"))
+    """Parse an ISO 8601 timestamp."""
+    return datetime.fromisoformat(text)
 
 
 def validate_row(row):
@@ -302,7 +298,7 @@ def process_rows(rows):
             else:
                 seen_ids.add(tx_id)
                 valid.append(to_transactions(row))
-        except Exception as error:
+        except (AttributeError, KeyError, TypeError, ValueError) as error:
             errors.append(
                 {
                     "line": line_no,
@@ -344,7 +340,7 @@ if __name__ == "__main__":
 # Duplicate detection should be treated as a data quality check. A duplicated transaction ID can lead
 #  to double-counting if the data is processed without deduplication.
 
-clean_records, rejected_records, total = process_rows(
+clean_records, rejected_records, total, duplicates = process_rows(
     read_rows("data/transactions.csv")
 )
 print(clean_records)
