@@ -2,7 +2,7 @@ import csv
 import json
 from pathlib import Path
 
-from ledger import build_entries
+from fintech_pipeline.ledger import build_entries
 
 
 def load_processed_ids(path):

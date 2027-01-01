@@ -20,7 +20,8 @@ def fetch_wallet_balances(conn, sql_path):
     with conn.cursor() as cur:
         cur.execute(query)
         return {
-            (wallet_id, asset): int(balance) for wallet_id, asset, balance in cur.fetchall()
+            (wallet_id, asset): int(balance)
+            for wallet_id, asset, balance in cur.fetchall()
         }
 
 
@@ -93,7 +94,7 @@ def main():
             python_minor = diff["python"]
             sql_amount = _show(sql_minor, asset)
             python_amount = _show(python_minor, asset)
-        
+
             print(f"\nWallet: {wallet_id}")
             print(f"Asset: {asset}")
             print(f"SQL Balance: {sql_amount}")

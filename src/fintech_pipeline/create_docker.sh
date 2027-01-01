@@ -1,11 +1,17 @@
-#!/bin/env bash
+#!/usr/bin/env bash
 
 set -euo pipefail
 
 echo "Creating fintech-pg container"
 
+if [[ -f .env ]]; then
+  set -a
+  source .env
+  set +a
+fi
+
 docker run --name fintech-pg \
-  -e POSTGRES_PASSWORD=devpass \
+  -e POSTGRES_PASSWORD=PGPASSWORD \
   -e POSTGRES_DB=fintech \
   -p 5433:5432 \
   -d postgres:16

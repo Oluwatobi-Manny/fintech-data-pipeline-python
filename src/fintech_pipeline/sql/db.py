@@ -85,9 +85,10 @@ def main():
             inserted = load_transactions(conn, rows)
     except (FileNotFoundError, RuntimeError, ValueError, psycopg.Error) as exc:
         print(f"error: {exc}", file=sys.stderr)
-        sys.exit(1)
+        return 1
 
     print(f"Inserted {inserted} of {len(rows)}")
+    return 0
 
 
 if __name__ == "__main__":

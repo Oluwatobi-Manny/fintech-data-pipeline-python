@@ -1,8 +1,11 @@
 
-.PHONY: test lint run
+.PHONY: test test-integration lint run
 
 test:
-	pytest -v
+	pytest -v -m "not integration"
+
+test-integration:
+	pytest -v -m integration
 
 lint:
 	ruff check .

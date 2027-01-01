@@ -19,10 +19,11 @@ RULES = (LARGE_TRANSACTION, FREQUENT_WITHDRAWALS, FREQUENT_INITIATED_DEPOSITS)
 LARGE_TX_THRESHOLD_MINOR = {
     "NGN": to_minor_units("5000000.00", ASSET_DECIMALS["NGN"]),
     "USDT": to_minor_units("3000.000000", ASSET_DECIMALS["USDT"]),
-    "BTC": to_minor_units("0.10000000", ASSET_DECIMALS["BTC"])
+    "BTC": to_minor_units("0.10000000", ASSET_DECIMALS["BTC"]),
 }
 
 FLAG_FIELDS = ["rule", "wallet_id", "tx_id", "reason"]
+
 
 @dataclass(frozen=True)
 class Flag:
@@ -31,11 +32,15 @@ class Flag:
     tx_id: str
     reason: str
 
+
 def _amount_minor(row, asset):
     try:
         return to_minor_units(row["amount"], ASSET_DECIMALS[asset])
     except InvalidOperation:
-        raise ValueError(f"Invalid amount for {row['tx_id']}: {row['amount']!r}") from None
+        raise ValueError(
+            f"Invalid amount for {row['tx_id']}: {row['amount']!r}"
+        ) from None
+
 
 def _day(row):
     timestamp = row.get("timestamp") or ""
@@ -43,8 +48,11 @@ def _day(row):
     try:
         date.fromisoformat(day)
     except ValueError:
-        raise ValueError(f"Invalid timestamp for {row['tx_id']}: {timestamp!r}") from None
+        raise ValueError(
+            f"Invalid timestamp for {row['tx_id']}: {timestamp!r}"
+        ) from None
     return day
+
 
 def flag_large_transactions(rows):
     """Flag completed deposits and withdrawals at or above asset thresholds."""
@@ -70,16 +78,17 @@ def flag_large_transactions(rows):
             shown = from_minor_units(threshold, ASSET_DECIMALS[asset])
             flags.append(
                 Flag(
-                    rule= LARGE_TRANSACTION,
-                    wallet_id= row["wallet_id"],
-                    tx_id = row["tx_id"],
+                    rule=LARGE_TRANSACTION,
+                    wallet_id=row["wallet_id"],
+                    tx_id=row["tx_id"],
                     reason=(
                         f"{row['type']} of {row['amount']} {asset} is at or above "
                         f" the {shown} {asset} threshold"
-                    )
+                    ),
                 )
             )
     return flags
+
 
 def _flag_busy_days(rows, *, tx_type, statuses, max_per_day, rule, label):
     """Helper function to flag frequent deposits and withdrawals."""
@@ -88,7 +97,7 @@ def _flag_busy_days(rows, *, tx_type, statuses, max_per_day, rule, label):
     for row in rows:
         status = str(row["status"]).strip().lower()
         tx_type = str(row["type"]).strip().lower()
-        
+
         if row["type"] == tx_type and (statuses is None or status in statuses):
             counts[(row["wallet_id"], _day(row))] += 1
 
@@ -97,7 +106,7 @@ def _flag_busy_days(rows, *, tx_type, statuses, max_per_day, rule, label):
             rule=rule,
             wallet_id=wallet_id,
             tx_id="",
-            reason=f"{count} {label} on {day} (limit is {max_per_day} per day)"
+            reason=f"{count} {label} on {day} (limit is {max_per_day} per day)",
         )
         for (wallet_id, day), count in sorted(counts.items())
         if count > max_per_day
@@ -116,7 +125,7 @@ def flag_frequent_withdrawals(rows, max_per_day=3):
     )
 
 
-def flag_frequent_initiated_deposits(rows, max_per_day= 5, statuses= None):
+def flag_frequent_initiated_deposits(rows, max_per_day=5, statuses=None):
     """Flag frequent deposits at or above max_per_day."""
     return _flag_busy_days(
         rows,
@@ -127,18 +136,17 @@ def flag_frequent_initiated_deposits(rows, max_per_day= 5, statuses= None):
         label="deposits initiated",
     )
 
+
 def run_rules(rows):
     """Run all transaction monitoring rules and return results"""
-    flags =(
+    flags = (
         flag_large_transactions(rows)
         + flag_frequent_withdrawals(rows)
         + flag_frequent_initiated_deposits(rows)
     )
 
-    return sorted(
-        flags,
-        key=lambda flag: (flag.wallet_id, flag.rule, flag.tx_id)
-    )
+    return sorted(flags, key=lambda flag: (flag.wallet_id, flag.rule, flag.tx_id))
+
 
 def write_flags(path, flags):
     path = Path(path)
@@ -147,6 +155,7 @@ def write_flags(path, flags):
         writer = csv.DictWriter(f, fieldnames=FLAG_FIELDS)
         writer.writeheader()
         writer.writerows(asdict(flag) for flag in flags)
+
 
 def main():
     input_path = ROOT_DIR / "output" / "transactions_clean.csv"
@@ -159,7 +168,7 @@ def main():
         flags = run_rules(rows)
 
         write_flags(output_path, flags)
-    
+
     except FileNotFoundError as error:
         print(f"Required file not found: {error}", file=sys.stderr)
         return 1
@@ -169,7 +178,7 @@ def main():
         return 1
 
     except OSError as error:
-        print(f"Could not save flags: {error}", file= sys.stderr)
+        print(f"Could not save flags: {error}", file=sys.stderr)
         return 1
 
     print(f"Total Flags: {len(flags)}")
@@ -184,6 +193,7 @@ def main():
     print(f"Flags saved to: {output_path}")
 
     return 0
+
 
 if __name__ == "__main__":
     sys.exit(main())

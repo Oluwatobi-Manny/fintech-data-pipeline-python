@@ -43,7 +43,6 @@ def test_amount_at_threshold_is_flagged():
     assert flags[0].tx_id == "tx001"
 
 
-
 def test_pending_large_transaction_is_ignored():
     rows = [make_tx(amount="5000000.00", status="pending")]
     flags = flag_large_transactions(rows)
@@ -126,4 +125,10 @@ def test_statuses_option_limits_what_is_counted():
     statuses = ["completed"] * 3 + ["pending"] * 2 + ["failed"]
     rows = deposit_attempts(statuses)
 
-    assert flag_frequent_initiated_deposits(rows, statuses=("completed",),) == []
+    assert (
+        flag_frequent_initiated_deposits(
+            rows,
+            statuses=("completed",),
+        )
+        == []
+    )

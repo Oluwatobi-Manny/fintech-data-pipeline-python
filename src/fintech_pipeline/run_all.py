@@ -52,7 +52,12 @@ STAGES = [
     ("ingest", run_ingest),
     ("ledger", partial(_call_main, "ledger")),
     ("rules", partial(_call_main, "rules")),
-    ("reconcile", partial(_call_main, "reconciliation"))
+    ("reconcile", partial(_call_main, "reconciliation")),
+]
+
+DB_STAGES = [
+    ("load", partial(_call_main, "sql.db")),
+    ("cross-check", partial(_call_main, "queries")),
 ]
 
 
@@ -86,6 +91,7 @@ def run_stages(stages, keep_going=False):
 def print_summary(results):
     """Print status and duration of each pipeline stage."""
     print("\n Pipeline Summary:")
+    width = max((len(result["stage"]) for result in results), default=0)
 
     for result in results:
         code = result["code"]
@@ -97,19 +103,27 @@ def print_summary(results):
         else:
             status = "FAILED"
             took = f"{result['seconds']:.2f}s"
-        print(f"   {result['stage']:<10} {status:<8} {took}")
+        print(f"   {result['stage']:{width}} {status:<8} {took}")
 
 
 def main(argv: list[str] | None = None):
     parser = argparse.ArgumentParser(description="Run all fintech data pipeline stages")
+
     parser.add_argument(
         "--keep-going",
         action="store_true",
         help="keep running later stages after a stage fails",
     )
+
+    parser.add_argument(
+        "--with-db",
+        action="store_true",
+        help="after rules, also load transactions into PostgreSQL and cross-check balances",
+    )
     args = parser.parse_args(argv)
 
-    results = run_stages(STAGES, keep_going=args.keep_going)
+    stages = STAGES + DB_STAGES if args.with_db else STAGES
+    results = run_stages(stages, keep_going=args.keep_going)
     print_summary(results)
 
     failed = any(result["code"] not in (None, 0) for result in results)

@@ -158,3 +158,58 @@ def test_unexpected_exception_propagates():
 
     with pytest.raises(RuntimeError):
         run_stages([("ingest", boom)])
+
+
+def test_main_runs_only_the_core_stages_without_db(monkeypatch):
+    calls = []
+
+    stages = [("ingest", recorder(calls, "ingest", 0))]
+
+    monkeypatch.setattr(run_all, "STAGES", stages)
+    assert run_all.main(["--keep-going"]) == 0
+    assert calls == ["ingest"]
+
+
+def test_main_with_db_appends_the_db_stages_after_core_ones(monkeypatch, capsys):
+    calls = []
+
+    stages = [
+        ("ingest", recorder(calls, "ingest", 0)),
+        ("ledger", recorder(calls, "ledger", 0)),
+        ("reconcile", recorder(calls, "reconcile", 0)),
+        ("rules", recorder(calls, "rules", 0)),
+    ]
+
+    db_stages = [
+        ("load", recorder(calls, "load", 0)),
+        ("cross-check", recorder(calls, "cross-check", 0)),
+    ]
+
+    monkeypatch.setattr(run_all, "STAGES", stages)
+    monkeypatch.setattr(run_all, "DB_STAGES", db_stages)
+
+    assert run_all.main(["--with-db"]) == 0
+    assert calls == ["ingest", "ledger", "reconcile", "rules", "load", "cross-check"]
+    assert "cross-check" in capsys.readouterr().out
+
+
+def test_main_with_db_skips_the_db_stages_when_a_core_stage_fails(monkeypatch):
+    calls = []
+
+    stages = [
+        ("ingest", recorder(calls, "ingest", 1)),
+        ("ledger", recorder(calls, "ledger", 0)),
+        ("reconcile", recorder(calls, "reconcile", 0)),
+        ("rules", recorder(calls, "rules", 0)),
+    ]
+
+    db_stages = [
+        ("load", recorder(calls, "load", 0)),
+        ("cross-check", recorder(calls, "cross-check", 0)),
+    ]
+
+    monkeypatch.setattr(run_all, "STAGES", stages)
+    monkeypatch.setattr(run_all, "DB_STAGES", db_stages)
+
+    assert run_all.main(["--with-db"]) == 1
+    assert calls == ["ingest"]

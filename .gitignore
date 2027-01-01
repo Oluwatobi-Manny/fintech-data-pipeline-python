@@ -26,4 +26,8 @@ output/
 .DS_Store
 Thumbs.db
 
+# Build and distribution artifacts
+dist/
+build/
+
 how_to_run.txt
